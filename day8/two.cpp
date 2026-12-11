@@ -1,7 +1,40 @@
+#include <cmath>
+#include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <print>
 #include <vector>
+
+char get_char_at(std::string seed, uint64_t idx)
+{
+    uint64_t l0 = seed.size();
+    while (idx >= l0) {
+        auto diff = idx - l0;
+        auto N = static_cast<uint64_t>(
+                     std::floor((-1.0 + std::sqrt(1.0 + 8.0 * static_cast<double>(diff))) / 2))
+            + 1;
+        while (l0 + (N - 1) * N / 2 > idx)
+            --N;
+        while (l0 + N * (N + 1) / 2 <= idx)
+            ++N;
+        auto ln = l0 + N * (N + 1) / 2;
+
+        idx = (N - 1) + (ln - 1 - idx);
+    }
+
+    return seed[idx];
+}
+
+std::string solve(std::string seed, uint64_t start, int length)
+{
+    std::string result;
+    result.reserve(length);
+    for (uint64_t offset = 0; offset < length; ++offset) {
+        result.push_back(get_char_at(seed, (start - 1) + offset));
+    }
+
+    return result;
+}
 
 int main(int argc, char* argv[])
 {
@@ -26,7 +59,7 @@ int main(int argc, char* argv[])
 
     std::string s;
 
-    long long start = -1;
+    uint64_t start = -1;
     int length = -1;
 
     for (const auto& c : content) {
@@ -43,18 +76,7 @@ int main(int argc, char* argv[])
             length = std::stoi(value, 0);
         }
     }
-    // std::print("{} {} {}\n",s,start,length);
-    int n = 0;
-    start += 100000000000000;
-    s.reserve(s.length() + start + length);
-    while (s.length() < start + length) {
-        for (int i = n + n; i >= n; --i) {
-            s += s[i];
-        }
-        ++n;
-    }
-    // std::print("{}\n", s);
-    std::print("{}\n", s.substr(start - 1, length));
 
+    std::print("{}\n", solve(s, start + 100'000'000'000'000ULL, length));
     return 0;
 }
